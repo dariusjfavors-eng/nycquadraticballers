@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NYC Quadratic Ballers — Algebra I quadratics learning app">
+  <title>NYC Quadratic Ballers</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="qb-app">
+
+  <!-- ── Skip navigation (visible on focus for keyboard users) ── -->
+  <a class="qb-skip-link" href="#qb-workspace">Skip to main content</a>
+
+  <!-- ── Screen-reader announcement region ───────────────────── -->
+  <!--
+    aria-live="polite" so feedback and hints are read after the
+    current speech finishes. aria-atomic ensures the full message
+    is read, not just changed words.
+  -->
+  <div id="qb-live-region"
+       class="qb-sr-only"
+       role="status"
+       aria-live="polite"
+       aria-atomic="true"></div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- HEADER                                                     -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <header class="qb-header" role="banner">
+
+    <!-- Brand: logo mark + app title -->
+    <div class="qb-header__brand">
+      <svg class="qb-header__logo"
+           width="28" height="28" viewBox="0 0 28 28"
+           fill="none" aria-hidden="true" focusable="false">
+        <circle cx="14" cy="14" r="13" fill="#f97316" stroke="#c2540a" stroke-width="1.5"/>
+        <!-- Vertical seam -->
+        <path d="M14 1.5 C14 1.5 14 26.5 14 26.5"
+              stroke="#7c3f0e" stroke-width="1.5" fill="none"/>
+        <!-- Horizontal seam -->
+        <path d="M1.5 14 C1.5 14 26.5 14 26.5 14"
+              stroke="#7c3f0e" stroke-width="1.5" fill="none"/>
+        <!-- Left arc -->
+        <path d="M5 5 C9 9 9 19 5 23"
+              stroke="#7c3f0e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- Right arc -->
+        <path d="M23 5 C19 9 19 19 23 23"
+              stroke="#7c3f0e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1 class="qb-header__title">NYC Quadratic Ballers</h1>
+    </div>
+
+    <!-- Session meta: mode badge, level badge, skill label -->
+    <div class="qb-header__meta" role="region" aria-label="Session status">
+      <span id="qb-mode-label"
+            class="qb-badge qb-badge--mode"
+            aria-label="Current mode">Explore</span>
+      <span id="qb-level-indicator"
+            class="qb-badge qb-badge--level"
+            aria-label="Level">Level 1</span>
+      <span id="qb-skill-label"
+            class="qb-header__skill"
+            aria-label="Current skill">Standard Form</span>
+    </div>
+
+    <!-- Settings action -->
+    <button id="qb-settings-btn"
+            class="qb-icon-btn"
+            type="button"
+            aria-label="Open settings"
+            aria-haspopup="dialog">
+      <!-- Gear icon (Heroicons outline) -->
+      <svg width="20" height="20" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="1.75"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true" focusable="false">
+        <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010
+                 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0
+                 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0
+                 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009
+                 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0
+                 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65
+                 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0
+                 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65
+                 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2
+                 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65
+                 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65
+                 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2
+                 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0
+                 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2
+                 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+    </button>
+
+  </header><!-- /qb-header -->
+
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- MAIN WORKSPACE                                             -->
+  <!-- Two columns: graph (left) + task card + support (right)   -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <main id="qb-workspace" class="qb-workspace" role="main">
+
+    <!-- ── Left column: parabola graph ─────────────────────── -->
+    <div class="qb-col-graph" role="region" aria-label="Parabola graph">
+      <!--
+        graphRenderer.init(document.getElementById('qb-graph-container'), {
+          width: ..., height: ...,
+        })
+        is called by the app initializer after DOM ready.
+        The SVG is appended by graphRenderer and carries its own
+        <title> and <desc> for accessibility.
+      -->
+      <div id="qb-graph-container" class="qb-graph-container"></div>
+    </div>
+
+    <!-- ── Right column: task card + support panel ──────────── -->
+    <div class="qb-col-right">
+
+      <!-- ── Task card ───────────────────────────────────────── -->
+      <section class="qb-task-card" aria-label="Question and answer">
+
+        <!-- Question text -->
+        <!--
+          Using <p> rather than a heading; the section itself carries
+          the accessible name. Role="heading" not needed here because
+          the task card's accessible name ("Question and answer") is
+          on the section wrapper.
+        -->
+        <p id="qb-question" class="qb-question">
+          Ready to play? Load a scenario to begin.
+        </p>
+
+        <!-- Answer inputs
+             uiController.renderTask() clears and repopulates this.
+             role="group" scopes the fieldset semantics without
+             requiring a <fieldset> (which can't always be styled
+             cleanly across browsers).
+        -->
+        <div id="qb-inputs"
+             class="qb-inputs"
+             role="group"
+             aria-label="Answer inputs">
+          <!-- Populated by uiController.renderTask() -->
+        </div>
+
+        <!-- Feedback strip
+             aria-live="assertive" overrides the polite region for
+             immediate correctness feedback. The live region above
+             mirrors this for users whose AT ignores assertive.
+        -->
+        <div id="qb-feedback"
+             class="qb-feedback"
+             role="status"
+             aria-live="assertive"
+             aria-atomic="true">
+          <!-- Populated by uiController.showFeedback() -->
+        </div>
+
+      </section><!-- /qb-task-card -->
+
+
+      <!-- ── Support panel (collapsible) ────────────────────── -->
+      <!--
+        Implemented as <aside> because its content is supplementary
+        to the main task. The toggle button controls visibility of
+        qb-support-content via aria-expanded + hidden attribute.
+      -->
+      <aside id="qb-support-panel"
+             class="qb-support-panel"
+             aria-label="Study support">
+
+        <!-- Toggle button -->
+        <button id="qb-support-toggle"
+                class="qb-support-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="qb-support-content">
+          <span class="qb-support-toggle__label">Study Bench</span>
+          <!-- Chevron rotates 180deg when open via CSS -->
+          <svg class="qb-support-toggle__chevron"
+               width="16" height="16" viewBox="0 0 16 16"
+               fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M4.5 6L8 9.5 11.5 6"
+                  stroke="currentColor" stroke-width="1.75"
+                  stroke-linecap="round" stroke-linejoin="round"
+                  fill="none"/>
+          </svg>
+        </button>
+
+        <!-- Support content (hidden until toggle) -->
+        <div id="qb-support-content"
+             class="qb-support-content"
+             hidden>
+
+          <!-- 1. Plain-language hint -->
+          <div class="qb-support-section" id="qb-hint-plain-section">
+            <h2 class="qb-support-heading">Hint</h2>
+            <p id="qb-hint-plain" class="qb-hint-plain">
+              No hint available for this question yet.
+            </p>
+          </div>
+
+          <!-- 2. Vocabulary support -->
+          <div class="qb-support-section" id="qb-vocab-section">
+            <h2 class="qb-support-heading">Key Terms</h2>
+            <!--
+              <dl> with .qb-vocab__term (dt) / .qb-vocab__def (dd) pairs.
+              Populated by uiController.renderTask().
+            -->
+            <dl id="qb-vocab" class="qb-vocab">
+              <!-- Populated by uiController.renderTask() -->
+            </dl>
+          </div>
+
+          <!-- 3. Progressive hints (revealed one at a time) -->
+          <div class="qb-support-section" id="qb-prog-hints-section">
+            <h2 class="qb-support-heading">Step-by-Step</h2>
+            <!--
+              <li> items start hidden.
+              uiController.escalateHint(n) removes hidden from items 0…n.
+            -->
+            <ol id="qb-prog-hints"
+                class="qb-prog-hints"
+                aria-label="Progressive hints">
+              <!-- Populated by uiController.renderTask() -->
+            </ol>
+            <button id="qb-hint-reveal-btn"
+                    class="qb-btn qb-btn--ghost qb-btn--sm"
+                    type="button"
+                    aria-controls="qb-prog-hints">
+              Show Me One Step
+            </button>
+          </div>
+
+          <!-- 4. Worked example (hidden until 3rd struggle) -->
+          <!--
+            uiController.showFeedback() calls workedExample.hidden = false
+            after the 3rd consecutive wrong answer.
+          -->
+          <div id="qb-worked-example"
+               class="qb-support-section qb-worked-example"
+               hidden
+               aria-hidden="true">
+            <h2 class="qb-support-heading">Worked Example</h2>
+            <div id="qb-worked-example-body" class="qb-worked-example__body">
+              <!-- Populated by uiController.renderTask() -->
+            </div>
+          </div>
+
+        </div><!-- /qb-support-content -->
+
+      </aside><!-- /qb-support-panel -->
+
+    </div><!-- /qb-col-right -->
+
+  </main><!-- /qb-workspace -->
+
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- ACTION ROW                                                 -->
+  <!-- Sticky footer: submit/next buttons + coach message area   -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <footer class="qb-action-row">
+
+    <div class="qb-action-row__btns">
+      <button id="qb-submit-btn"
+              class="qb-btn qb-btn--primary"
+              type="button">
+        Check Answer
+      </button>
+      <!--
+        Next button is hidden until the student answers correctly.
+        uiController.showFeedback({ correct: true }) reveals it.
+      -->
+      <button id="qb-next-btn"
+              class="qb-btn qb-btn--secondary"
+              type="button"
+              hidden
+              aria-hidden="true">
+        Next Question
+      </button>
+    </div>
+
+    <!--
+      Coach message area: natural-language encouragement or context.
+      Populated by higher-level app logic (not uiController).
+      aria-live="polite" so messages don't interrupt reading.
+    -->
+    <div id="qb-coach-msg"
+         class="qb-coach-msg"
+         aria-live="polite"
+         aria-atomic="true">
+    </div>
+
+  </footer><!-- /qb-action-row -->
+
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- SCRIPTS                                                    -->
+  <!-- At end of body: DOM is complete before modules execute.   -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <script src="glossary.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

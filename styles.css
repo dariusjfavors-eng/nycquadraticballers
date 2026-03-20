@@ -1,0 +1,999 @@
+/* ============================================================
+   NYC QUADRATIC BALLERS — styles.css
+   Dark NYC basketball court theme.
+   All colors are CSS custom properties so high-contrast mode
+   is a single class swap on <body> or a parent element.
+   ============================================================ */
+
+
+/* ── Custom properties ────────────────────────────────────────
+   Change here to retheme the entire app.
+   Swap in .qb-high-contrast overrides for accessibility.
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* Color palette */
+  --qb-bg:              #111111;   /* app background — asphalt */
+  --qb-bg-card:         #1c1c1c;   /* task card, panels */
+  --qb-bg-panel:        #202020;   /* support panel, slightly lighter */
+  --qb-bg-input:        #2a2a2a;   /* input fields */
+  --qb-bg-hover:        #333333;   /* hover backgrounds */
+  --qb-bg-code:         #252525;   /* code/math display blocks */
+
+  --qb-border:          #2e2e2e;   /* subtle dividers */
+  --qb-border-strong:   #444444;   /* more visible borders */
+  --qb-border-focus:    #f97316;   /* focus ring */
+
+  --qb-accent:          #f97316;   /* basketball orange */
+  --qb-accent-hover:    #ea6505;
+  --qb-accent-muted:    rgba(249, 115, 22, 0.18);  /* tinted backgrounds */
+  --qb-accent-text:     #111111;   /* text on orange backgrounds */
+
+  --qb-text:            #f0f0f0;   /* primary text */
+  --qb-text-muted:      #888888;   /* secondary / placeholder */
+  --qb-text-subtle:     #555555;   /* very dim text */
+  --qb-text-inverse:    #111111;   /* text on light backgrounds */
+
+  --qb-success:         #22c55e;
+  --qb-success-bg:      rgba(34, 197, 94, 0.12);
+  --qb-success-border:  rgba(34, 197, 94, 0.45);
+
+  --qb-error:           #ef4444;
+  --qb-error-bg:        rgba(239, 68, 68, 0.12);
+  --qb-error-border:    rgba(239, 68, 68, 0.45);
+
+  --qb-warning:         #f59e0b;
+  --qb-warning-bg:      rgba(245, 158, 11, 0.12);
+
+  /* Layout dimensions */
+  --qb-header-h:        54px;
+  --qb-action-h:        64px;
+  --qb-graph-col-w:     430px;     /* left column fixed width */
+  --qb-gap:             16px;
+
+  /* Shape */
+  --qb-radius:          8px;
+  --qb-radius-sm:       4px;
+  --qb-radius-lg:       12px;
+  --qb-radius-pill:     999px;
+
+  /* Typography */
+  --qb-font-sans:       system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --qb-font-mono:       'Courier New', 'Lucida Console', Courier, monospace;
+  --qb-font-size-base:  15px;
+  --qb-line-height:     1.55;
+
+  /* Motion */
+  --qb-dur-fast:        0.14s;
+  --qb-dur-med:         0.24s;
+  --qb-ease:            cubic-bezier(0.4, 0, 0.2, 1);
+  --qb-ease-out:        cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* ── High contrast mode ───────────────────────────────────────
+   Toggle by adding .qb-high-contrast to <body>.
+   graphRenderer reads QBApp.graphRenderer's own palette when
+   initialized with highContrast: true — keep in sync.
+   ──────────────────────────────────────────────────────────── */
+.qb-high-contrast {
+  --qb-bg:              #000000;
+  --qb-bg-card:         #000000;
+  --qb-bg-panel:        #0d0d0d;
+  --qb-bg-input:        #000000;
+  --qb-bg-hover:        #1a1a1a;
+  --qb-bg-code:         #0d0d0d;
+  --qb-border:          #ffffff;
+  --qb-border-strong:   #ffffff;
+  --qb-border-focus:    #ffff00;
+  --qb-accent:          #ffff00;
+  --qb-accent-hover:    #ffff00;
+  --qb-accent-muted:    rgba(255, 255, 0, 0.15);
+  --qb-accent-text:     #000000;
+  --qb-text:            #ffffff;
+  --qb-text-muted:      #dddddd;
+  --qb-text-subtle:     #aaaaaa;
+  --qb-success:         #00ee00;
+  --qb-success-bg:      rgba(0, 238, 0, 0.10);
+  --qb-success-border:  #00ee00;
+  --qb-error:           #ff4444;
+  --qb-error-bg:        rgba(255, 0, 0, 0.10);
+  --qb-error-border:    #ff4444;
+  --qb-warning:         #ffff00;
+  --qb-warning-bg:      rgba(255, 255, 0, 0.10);
+}
+
+/* ── Reduced motion ───────────────────────────────────────────
+   Also detected in JS via window.matchMedia and applied to SVG
+   animations. This class disables all CSS transitions/animations.
+   ──────────────────────────────────────────────────────────── */
+.qb-reduced-motion *,
+.qb-reduced-motion *::before,
+.qb-reduced-motion *::after {
+  animation-duration:       0.01ms !important;
+  animation-iteration-count: 1     !important;
+  transition-duration:      0.01ms !important;
+  scroll-behavior:          auto   !important;
+}
+
+/* ── System-level reduced motion (secondary guard) ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration:       0.01ms !important;
+    animation-iteration-count: 1     !important;
+    transition-duration:      0.01ms !important;
+    scroll-behavior:          auto   !important;
+  }
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  BASE RESET + GLOBAL                                         */
+/* ════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--qb-font-size-base);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body.qb-app {
+  display: flex;
+  flex-direction: column;
+  /* Bound to viewport height — critical for iframe embed */
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;          /* children scroll independently */
+  background-color: var(--qb-bg);
+  color: var(--qb-text);
+  font-family: var(--qb-font-sans);
+  line-height: var(--qb-line-height);
+  /* Prevents iOS long-press text selection during touch interaction */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Math notation uses monospace throughout */
+.qb-math {
+  font-family: var(--qb-font-mono);
+  font-size: 0.95em;
+}
+
+/* Screen reader only — visually hidden, accessible */
+.qb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  SKIP LINK                                                   */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-skip-link {
+  position: fixed;
+  top: -100%;
+  left: 0;
+  z-index: 9999;
+  padding: 10px 18px;
+  background: var(--qb-accent);
+  color: var(--qb-accent-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-radius: 0 0 var(--qb-radius) 0;
+  transition: top var(--qb-dur-fast) var(--qb-ease);
+  outline-offset: 2px;
+}
+
+.qb-skip-link:focus {
+  top: 0;
+  outline: 2px solid var(--qb-border-focus);
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  HEADER                                                      */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-header {
+  flex: 0 0 var(--qb-header-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px 0 14px;
+  background: #0d0d0d;          /* slightly darker than app bg */
+  border-bottom: 1px solid var(--qb-border);
+  /* Accent stripe at the very bottom of the header */
+  box-shadow: 0 1px 0 0 var(--qb-accent);
+  position: relative;
+  z-index: 100;
+}
+
+.qb-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.qb-header__logo {
+  flex-shrink: 0;
+}
+
+.qb-header__title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--qb-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Accent on the "Ballers" idea — subtle orange tint on hover */
+  transition: color var(--qb-dur-fast) var(--qb-ease);
+}
+
+.qb-header__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.qb-header__skill {
+  font-size: 0.8rem;
+  color: var(--qb-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Push settings button to far right */
+.qb-header .qb-icon-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  BADGES (mode, level)                                        */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--qb-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qb-badge--mode {
+  background: var(--qb-accent-muted);
+  color: var(--qb-accent);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+}
+
+.qb-badge--level {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--qb-text-muted);
+  border: 1px solid var(--qb-border-strong);
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  MAIN WORKSPACE                                              */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-workspace {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: var(--qb-graph-col-w) 1fr;
+  gap: var(--qb-gap);
+  padding: var(--qb-gap);
+  overflow: hidden;       /* each column scrolls on its own */
+  min-width: 0;
+}
+
+/* ── Left column: graph ────────────────────────────────────── */
+
+.qb-col-graph {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.qb-graph-container {
+  flex: 1 1 0;
+  min-height: 0;
+  background: #0a0a0a;
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius-lg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Subtle inner glow to separate from app bg */
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* SVG injected by graphRenderer fills the container */
+.qb-graph-container svg {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ── Right column: task + support ─────────────────────────── */
+
+.qb-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qb-gap);
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* Custom scrollbar — subtle, on-brand */
+  scrollbar-width: thin;
+  scrollbar-color: var(--qb-border-strong) transparent;
+}
+
+.qb-col-right::-webkit-scrollbar {
+  width: 5px;
+}
+.qb-col-right::-webkit-scrollbar-track {
+  background: transparent;
+}
+.qb-col-right::-webkit-scrollbar-thumb {
+  background-color: var(--qb-border-strong);
+  border-radius: 3px;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  TASK CARD                                                   */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-task-card {
+  background: var(--qb-bg-card);
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Question text */
+.qb-question {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--qb-text);
+  line-height: 1.5;
+}
+
+/* ── Inputs container ──────────────────────────────────────── */
+
+.qb-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Each label + input pair */
+.qb-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.qb-input-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--qb-text-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Shared style for <input> and <select> */
+.qb-input,
+.qb-select {
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--qb-bg-input);
+  color: var(--qb-text);
+  border: 1px solid var(--qb-border-strong);
+  border-radius: var(--qb-radius);
+  font-family: var(--qb-font-mono);
+  font-size: 1rem;
+  line-height: 1.4;
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    border-color var(--qb-dur-fast) var(--qb-ease),
+    box-shadow   var(--qb-dur-fast) var(--qb-ease),
+    background   var(--qb-dur-fast) var(--qb-ease);
+}
+
+.qb-input::placeholder,
+.qb-select option:first-child {
+  color: var(--qb-text-subtle);
+}
+
+.qb-input:hover,
+.qb-select:hover {
+  border-color: var(--qb-text-muted);
+}
+
+.qb-input:focus,
+.qb-select:focus {
+  outline: none;
+  border-color: var(--qb-border-focus);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+  background: #2f2f2f;
+}
+
+/* Remove inner spin buttons on number inputs (Firefox) */
+.qb-input[type="number"] {
+  -moz-appearance: textfield;
+}
+.qb-input[type="number"]::-webkit-outer-spin-button,
+.qb-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Select: custom chevron arrow */
+.qb-select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+/* ── Feedback strip ────────────────────────────────────────── */
+
+.qb-feedback {
+  min-height: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  border-radius: var(--qb-radius);
+  /* Transition from invisible → visible */
+  transition:
+    padding       var(--qb-dur-med) var(--qb-ease),
+    background    var(--qb-dur-med) var(--qb-ease),
+    border-color  var(--qb-dur-med) var(--qb-ease),
+    min-height    var(--qb-dur-med) var(--qb-ease);
+}
+
+/* Non-empty feedback gets box styling */
+.qb-feedback:not(:empty) {
+  padding: 10px 14px;
+  border-left: 3px solid;
+}
+
+.qb-feedback--correct {
+  background: var(--qb-success-bg);
+  border-color: var(--qb-success);
+  color: var(--qb-success);
+}
+
+.qb-feedback--incorrect {
+  background: var(--qb-error-bg);
+  border-color: var(--qb-error);
+  color: var(--qb-error);
+}
+
+/* Misconception key shown as a subtle label above the feedback text */
+.qb-feedback__misconception {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-bottom: 4px;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  SUPPORT PANEL                                               */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-support-panel {
+  background: var(--qb-bg-panel);
+  border: 1px solid var(--qb-border);
+  border-radius: var(--qb-radius-lg);
+  overflow: hidden;
+}
+
+/* Toggle button — full-width bar */
+.qb-support-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  color: var(--qb-text);
+  cursor: pointer;
+  font-family: var(--qb-font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: left;
+  transition: background var(--qb-dur-fast) var(--qb-ease);
+  border-radius: var(--qb-radius-lg) var(--qb-radius-lg) 0 0;
+}
+
+.qb-support-toggle:hover {
+  background: var(--qb-bg-hover);
+}
+
+.qb-support-toggle:focus-visible {
+  outline: 2px solid var(--qb-border-focus);
+  outline-offset: -2px;
+  border-radius: var(--qb-radius-lg);
+}
+
+.qb-support-toggle__label {
+  color: var(--qb-accent);
+}
+
+/* Chevron: rotate 180deg when open */
+.qb-support-toggle__chevron {
+  flex-shrink: 0;
+  color: var(--qb-text-muted);
+  transition: transform var(--qb-dur-med) var(--qb-ease);
+}
+
+.qb-support-toggle--open .qb-support-toggle__chevron {
+  transform: rotate(180deg);
+}
+
+/* Content wrapper — slides open */
+.qb-support-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  /* Animation: expand from 0 height */
+  animation: qbPanelOpen var(--qb-dur-med) var(--qb-ease-out);
+}
+
+@keyframes qbPanelOpen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Individual support section */
+.qb-support-section {
+  padding: 14px 16px;
+  border-top: 1px solid var(--qb-border);
+}
+
+.qb-support-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--qb-text-muted);
+  margin-bottom: 8px;
+}
+
+/* Plain hint text */
+.qb-hint-plain {
+  font-size: 0.9rem;
+  color: var(--qb-text);
+  line-height: 1.5;
+}
+
+/* ── Vocabulary list ───────────────────────────────────────── */
+
+.qb-vocab {
+  display: grid;
+  gap: 2px 0;
+}
+
+.qb-vocab__term {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--qb-accent);
+  margin-top: 8px;
+  font-family: var(--qb-font-mono);
+}
+/* First term: no top margin */
+.qb-vocab__term:first-of-type {
+  margin-top: 0;
+}
+
+.qb-vocab__def {
+  font-size: 0.85rem;
+  color: var(--qb-text-muted);
+  line-height: 1.45;
+  padding-left: 12px;
+  border-left: 2px solid var(--qb-border-strong);
+  margin-left: 4px;
+}
+
+/* ── Progressive hints list ────────────────────────────────── */
+
+.qb-prog-hints {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 0;
+  counter-reset: hint-counter;
+}
+
+.qb-prog-hint {
+  counter-increment: hint-counter;
+  position: relative;
+  padding: 9px 12px 9px 36px;
+  background: var(--qb-bg-input);
+  border-radius: var(--qb-radius);
+  border: 1px solid var(--qb-border);
+  font-size: 0.88rem;
+  color: var(--qb-text);
+  line-height: 1.45;
+  /* Reveal animation */
+  animation: qbHintReveal var(--qb-dur-med) var(--qb-ease-out);
+}
+
+/* Step number circle */
+.qb-prog-hint::before {
+  content: counter(hint-counter);
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--qb-accent);
+  color: var(--qb-accent-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 18px;
+  text-align: center;
+}
+
+@keyframes qbHintReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Worked example ────────────────────────────────────────── */
+
+.qb-worked-example {
+  border-top: 2px solid var(--qb-warning);
+  /* Override the default border-top of .qb-support-section */
+}
+
+.qb-worked-example .qb-support-heading {
+  color: var(--qb-warning);
+}
+
+.qb-worked-example__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qb-worked-example__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--qb-text);
+  margin-bottom: 4px;
+}
+
+.qb-worked-example__step {
+  font-size: 0.88rem;
+  color: var(--qb-text-muted);
+  line-height: 1.5;
+  padding: 6px 10px;
+  background: var(--qb-bg-code);
+  border-radius: var(--qb-radius-sm);
+  font-family: var(--qb-font-mono);
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  ACTION ROW                                                  */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-action-row {
+  flex: 0 0 var(--qb-action-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: #0d0d0d;
+  border-top: 1px solid var(--qb-border);
+  /* Matching accent stripe at the top */
+  box-shadow: 0 -1px 0 0 rgba(249, 115, 22, 0.3);
+  z-index: 10;
+}
+
+.qb-action-row__btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Coach message: fills remaining width */
+.qb-coach-msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--qb-text-muted);
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Transition in new messages */
+  transition: opacity var(--qb-dur-med) var(--qb-ease);
+}
+
+.qb-coach-msg:empty {
+  opacity: 0;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  BUTTONS                                                     */
+/* ════════════════════════════════════════════════════════════ */
+
+.qb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border-radius: var(--qb-radius);
+  font-family: var(--qb-font-sans);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    background     var(--qb-dur-fast) var(--qb-ease),
+    color          var(--qb-dur-fast) var(--qb-ease),
+    border-color   var(--qb-dur-fast) var(--qb-ease),
+    box-shadow     var(--qb-dur-fast) var(--qb-ease),
+    transform      var(--qb-dur-fast) var(--qb-ease);
+}
+
+.qb-btn:active {
+  transform: scale(0.97);
+}
+
+.qb-btn:focus-visible {
+  outline: 2px solid var(--qb-border-focus);
+  outline-offset: 2px;
+}
+
+.qb-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Primary — orange fill */
+.qb-btn--primary {
+  background: var(--qb-accent);
+  color: var(--qb-accent-text);
+  border-color: var(--qb-accent);
+}
+.qb-btn--primary:hover {
+  background: var(--qb-accent-hover);
+  border-color: var(--qb-accent-hover);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+}
+
+/* Secondary — outlined */
+.qb-btn--secondary {
+  background: transparent;
+  color: var(--qb-text);
+  border-color: var(--qb-border-strong);
+}
+.qb-btn--secondary:hover {
+  background: var(--qb-bg-hover);
+  border-color: var(--qb-text-muted);
+}
+
+/* Ghost — minimal, for support panel */
+.qb-btn--ghost {
+  background: transparent;
+  color: var(--qb-accent);
+  border-color: rgba(249, 115, 22, 0.4);
+  padding: 7px 14px;
+}
+.qb-btn--ghost:hover {
+  background: var(--qb-accent-muted);
+  border-color: var(--qb-accent);
+}
+
+/* Small size modifier */
+.qb-btn--sm {
+  padding: 6px 13px;
+  font-size: 0.8rem;
+}
+
+/* Icon-only button (header settings) */
+.qb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--qb-radius);
+  color: var(--qb-text-muted);
+  cursor: pointer;
+  transition:
+    color        var(--qb-dur-fast) var(--qb-ease),
+    background   var(--qb-dur-fast) var(--qb-ease),
+    border-color var(--qb-dur-fast) var(--qb-ease);
+}
+.qb-icon-btn:hover {
+  color: var(--qb-text);
+  background: var(--qb-bg-hover);
+  border-color: var(--qb-border-strong);
+}
+.qb-icon-btn:focus-visible {
+  outline: 2px solid var(--qb-border-focus);
+  outline-offset: 2px;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  GLOBAL FOCUS VISIBLE STYLE                                  */
+/*  Ensures no element is ever invisible when focused.          */
+/* ════════════════════════════════════════════════════════════ */
+
+:focus-visible {
+  outline: 2px solid var(--qb-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--qb-radius-sm);
+}
+
+/* Remove focus ring for mouse interactions (not keyboard) */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  MODE-SPECIFIC WORKSPACE TINTS                               */
+/*  Applied via data-mode attribute set by uiController.setMode */
+/* ════════════════════════════════════════════════════════════ */
+
+/* Explore mode: subtle blue tint on graph border */
+.qb-workspace[data-mode="explore"] .qb-graph-container {
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+/* Challenge mode: accent-colored graph border */
+.qb-workspace[data-mode="challenge"] .qb-graph-container {
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5),
+              0 0 0 1px rgba(239, 68, 68, 0.2);
+}
+
+/* Minimal support state: dim the support panel toggle */
+.qb-workspace[data-support="minimal"] .qb-support-panel {
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+/* ════════════════════════════════════════════════════════════ */
+/*  RESPONSIVE — below 900px                                    */
+/*  Columns stack: graph on top, task+support below.            */
+/*  App switches from fixed-height iframe mode to scroll mode.  */
+/* ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 899px) {
+  body.qb-app {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .qb-workspace {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .qb-col-graph {
+    /* Square graph: aspect ratio approach */
+    aspect-ratio: 1;
+    max-height: 360px;
+  }
+
+  .qb-graph-container {
+    height: 100%;
+  }
+
+  .qb-col-right {
+    overflow-y: visible;
+  }
+
+  .qb-action-row {
+    /* Let it wrap if needed on narrow screens */
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .qb-coach-msg {
+    white-space: normal;
+    flex-basis: 100%;
+  }
+}
+
+/* Very narrow screens (< 480px): tighten typography */
+@media (max-width: 479px) {
+  :root {
+    --qb-font-size-base: 14px;
+  }
+
+  .qb-header__title {
+    font-size: 0.9rem;
+  }
+
+  .qb-header__skill {
+    display: none;
+  }
+
+  .qb-task-card {
+    padding: 14px;
+  }
+}
